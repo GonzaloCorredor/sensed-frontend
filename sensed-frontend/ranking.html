@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ranking de jugadores — Sensed</title>
+  <meta name="description" content="Ranking público de Sensed: las mejores puntuaciones en los juegos de Color, Sonido, Tiempo y Pesca. Regístrate, juega y consigue tu puesto en el top 10."/>
+  <link rel="icon" type="image/png" href="logo.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8996240781633351" crossorigin="anonymous"></script>
+  <style>
+    body{display:flex;flex-direction:column;min-height:100dvh;}
+    .rk-wrap{max-width:560px;margin:0 auto;padding:2rem 1.5rem;width:100%;}
+    .rk-wrap h1{color:var(--text);font-size:clamp(1.5rem,5vw,2rem);margin-bottom:.4rem;}
+    .rk-sub{color:var(--text3);font-size:.9rem;margin-bottom:1.4rem;}
+    .rk-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem;}
+    .rk-tab{background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-family:var(--mono);font-size:.82rem;padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;transition:border-color .2s,color .2s;}
+    .rk-tab:hover{border-color:var(--accent);}
+    .rk-tab.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+    .rk-list{list-style:none;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;min-height:120px;}
+    .rk-row{display:flex;align-items:center;gap:.9rem;padding:.8rem 1.1rem;border-bottom:1px solid var(--border);font-size:.95rem;}
+    .rk-row:last-child{border-bottom:none;}
+    .rk-pos{font-family:var(--mono);width:2rem;text-align:center;color:var(--text3);flex-shrink:0;}
+    .rk-name{flex:1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .rk-score{font-family:var(--mono);font-weight:700;color:var(--accent);}
+    .rk-row.me{background:rgba(232,255,71,.08);}
+    .rk-row.me .rk-name::after{content:" (tú)";color:var(--text3);font-size:.8rem;}
+    .rk-msg{padding:2rem 1rem;text-align:center;color:var(--text3);font-size:.9rem;}
+    .rk-text{margin-top:2rem;color:var(--text2);font-size:.9rem;line-height:1.75;}
+    .rk-text h2{color:var(--text);font-size:1.05rem;margin:1.4rem 0 .6rem;}
+    .rk-text p{margin-bottom:.8rem;}
+    .rk-text a{color:var(--accent);}
+    .site-footer{margin-top:auto;padding:1.5rem;border-top:1px solid var(--border);text-align:center;font-family:var(--mono);font-size:.75rem;color:var(--text3);}
+    .site-footer a{color:var(--text3);text-decoration:none;margin:0 .4rem;}
+    .site-footer a:hover{color:var(--accent);}
+  </style>
+</head>
+<body>
+  <nav class="nav"><a href="/" class="nav-logo">sensed</a></nav>
+
+  <main class="rk-wrap">
+    <h1>🏆 Ranking de jugadores</h1>
+    <p class="rk-sub">Las mejores puntuaciones de cada juego. Cada jugador aparece con su mejor marca.</p>
+
+    <div class="rk-tabs" id="rk-tabs" role="tablist">
+      <button class="rk-tab active" data-game="color"  role="tab">🎨 Color</button>
+      <button class="rk-tab"        data-game="sonido" role="tab">🎵 Sonido</button>
+      <button class="rk-tab"        data-game="tiempo" role="tab">⏱️ Tiempo</button>
+      <button class="rk-tab"        data-game="pesca"  role="tab">🎣 Pesca</button>
+    </div>
+
+    <ol class="rk-list" id="rk-list" aria-live="polite">
+      <li class="rk-msg">Cargando ranking…</li>
+    </ol>
+
+    <section class="rk-text">
+      <h2>¿Cómo funciona el ranking?</h2>
+      <p>El ranking de Sensed muestra los diez mejores jugadores de cada modo de juego. Si un mismo jugador consigue varias puntuaciones, solo cuenta su mejor marca, de modo que la lista refleja el máximo nivel que ha alcanzado cada persona y no cuántas partidas ha jugado.</p>
+      <h2>¿Cómo aparezco en la lista?</h2>
+      <p>Necesitas una cuenta. Regístrate desde la <a href="/">página de inicio</a>, juega una partida completa de cualquier modo y tu puntuación se guardará automáticamente al terminar. Los jugadores que juegan como invitado pueden jugar con total libertad, pero sus puntuaciones no se guardan y por eso no aparecen en el ranking.</p>
+      <h2>Consejos para subir puestos</h2>
+      <p>Cada modo entrena una habilidad distinta, y la mejora llega con la práctica regular. Consulta las reglas de <a href="/reglas-color.html">Color</a>, <a href="/reglas-sonido.html">Sonido</a>, <a href="/reglas-tiempo.html">Tiempo</a> y <a href="/reglas-pesca.html">Pesca</a> para conocer el sistema de puntuación de cada uno y aprender qué cuenta más en cada prueba.</p>
+      <p>El ranking se actualiza con cada partida nueva. Si tu nombre no aparece justo después de jugar, recarga la página.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="/">Inicio</a>·
+    <a href="/sobre.html">Sobre Sensed</a>·
+    <a href="/ranking.html">Ranking</a>·
+    <a href="/privacidad.html">Privacidad</a>·
+    <a href="/aviso-legal.html">Aviso Legal</a>·
+    <a href="/contacto.html">Contacto</a>
+    <div style="margin-top:.7rem;opacity:.4;">© 2026 Sensed</div>
+  </footer>
+
+  <script src="/supabase.js"></script>
+  <script>
+  "use strict";
+  const list = document.getElementById("rk-list");
+  const me   = (Sensed.loadSession() || {});
+  const MEDALS = ["🥇", "🥈", "🥉"];
+  let token = 0;
+
+  function message(text) {
+      list.replaceChildren();
+      const li = document.createElement("li");
+      li.className = "rk-msg";
+      li.textContent = text;
+      list.appendChild(li);
+  }
+
+  async function load(game) {
+      const mine = ++token;
+      message("Cargando ranking…");
+      const rows = await Sensed.getTopScores(game, 10);
+      if (mine !== token) return;
+      if (rows === null) return message("No se pudo cargar el ranking. Inténtalo de nuevo en unos minutos.");
+      if (rows.length === 0) return message("Aún no hay puntuaciones en este juego. ¡Sé el primero!");
+
+      list.replaceChildren();
+      rows.forEach((r, i) => {
+          const li = document.createElement("li");
+          li.className = "rk-row" + (!me.isGuest && me.username && me.username === r.username ? " me" : "");
+          const pos = document.createElement("span");
+          pos.className = "rk-pos";
+          pos.textContent = MEDALS[i] || String(i + 1);
+          const name = document.createElement("span");
+          name.className = "rk-name";
+          name.textContent = r.username;
+          const score = document.createElement("span");
+          score.className = "rk-score";
+          score.textContent = r.score;
+          li.append(pos, name, score);
+          list.appendChild(li);
+      });
+  }
+
+  document.getElementById("rk-tabs").addEventListener("click", e => {
+      const btn = e.target.closest(".rk-tab");
+      if (!btn) return;
+      document.querySelectorAll(".rk-tab").forEach(b => b.classList.toggle("active", b === btn));
+      load(btn.dataset.game);
+  });
+
+  load("color");
+  </script>
+</body>
+</html>

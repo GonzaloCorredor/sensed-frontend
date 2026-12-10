@@ -20,8 +20,9 @@ $("btn-fishing-start").addEventListener("click",()=>{fishRound=0;fishTotal=0;sho
 
 function resetLance(){
     if(fishRound>=5){
-        Sensed.saveScore(currentUser,"pesca",fishTotal);
-        if(!currentUser.isGuest) showToast("¡Puntuación guardada! 🏆",2000);
+        Sensed.saveScore(currentUser,"pesca",fishTotal).then(ok => {
+            if(!currentUser.isGuest) showToast(ok ? "¡Puntuación guardada! 🏆" : "No se pudo guardar. Inicia sesión de nuevo para entrar en el ranking.", ok ? 2000 : 4000);
+        });
         sessionScore+=fishTotal; updateNav();
         showScreen("screen-fishing-home");fishState="idle";return;
     }

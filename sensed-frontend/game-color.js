@@ -94,8 +94,8 @@ async function doFinal(){
     });
     showScreen("screen-final");
     // Guardar puntuación en Supabase
-    await Sensed.saveScore(currentUser, "color", finalScore);
-    if(!currentUser.isGuest) showToast("¡Puntuación guardada! 🏆", 2000);
+    const saved_ok = await Sensed.saveScore(currentUser, "color", finalScore);
+    if(!currentUser.isGuest) showToast(saved_ok ? "¡Puntuación guardada! 🏆" : "No se pudo guardar. Inicia sesión de nuevo para entrar en el ranking.", saved_ok ? 2000 : 4000);
 }
 
 $("btn-play-again").addEventListener("click",()=>showScreen("screen-home"));

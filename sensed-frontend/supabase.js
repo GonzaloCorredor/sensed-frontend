@@ -1,5 +1,6 @@
 // ============================================================
-//  SENSED — supabase.js  (sin confirmación de email)
+//  SENSED — supabase.js
+//  Auth + puntuaciones + ranking (Supabase, sin confirmación de email)
 // ============================================================
 
 const SUPABASE_URL  = "https://xtphewnkhdnpzpwykgka.supabase.co";
@@ -19,93 +20,109 @@ async function sbRequest(path, opts = {}) {
         body:    opts.body    || undefined,
     });
     const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = null; }
     return { ok: res.ok, status: res.status, data };
+}
+
+function applyAuthData(user, data) {
+    user.token         = data.access_token;
+    user.refresh_token = data.refresh_token || user.refresh_token;
+    user.expires_at    = data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600));
+    return user;
+}
+
+function storeSession(user) {
+    try { localStorage.setItem("sensed_user", JSON.stringify(user)); } catch {}
+}
+
+async function refreshSession(user) {
+    if (!user || !user.refresh_token) return false;
+    const res = await sbRequest("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        body: JSON.stringify({ refresh_token: user.refresh_token }),
+    });
+    if (!res.ok || !res.data?.access_token) return false;
+    applyAuthData(user, res.data);
+    storeSession(user);
+    return true;
 }
 
 window.Sensed = {
 
-    // ── Registro ─────────────────────────────────────────
     async register(username, password) {
-        // Email ficticio único basado en el username
         const email = `${username.toLowerCase().replace(/[^a-z0-9]/g,"")}@sensed.es`;
-
-        // 1. Crear cuenta en Supabase Auth
         const authRes = await sbRequest("/auth/v1/signup", {
             method: "POST",
-            body: JSON.stringify({ email, password, options: { emailRedirectTo: null } }),
+            body: JSON.stringify({ email, password }),
         });
-
         if (!authRes.ok || authRes.data?.error) {
             const msg = authRes.data?.error?.message || authRes.data?.msg || "Error al registrar";
-            // Si el email ya existe, intentar login directamente
             if (msg.includes("already") || msg.includes("registered")) {
                 return { ok: false, error: "Ese nombre de usuario ya existe." };
             }
             return { ok: false, error: msg };
         }
-
         const userId = authRes.data?.user?.id || authRes.data?.id;
-        const token  = authRes.data?.access_token;
-
         if (!userId) return { ok: false, error: "No se pudo crear la cuenta." };
 
-        // 2. Guardar perfil con username legible
+        const user = { id: userId, username, isGuest: false };
+        applyAuthData(user, authRes.data);
         await sbRequest("/rest/v1/profiles", {
             method: "POST",
-            token,
+            token: user.token,
             body: JSON.stringify({ id: userId, username }),
         });
-
-        return { ok: true, user: { id: userId, username, isGuest: false, token } };
+        return { ok: true, user };
     },
 
-    // ── Login ─────────────────────────────────────────────
     async login(username, password) {
         const email = `${username.toLowerCase().replace(/[^a-z0-9]/g,"")}@sensed.es`;
-
         const authRes = await sbRequest("/auth/v1/token?grant_type=password", {
             method: "POST",
             body: JSON.stringify({ email, password }),
         });
-
         if (!authRes.ok || authRes.data?.error) {
             return { ok: false, error: "Usuario o contraseña incorrectos." };
         }
-
         const userId = authRes.data?.user?.id;
-        const token  = authRes.data?.access_token;
-
-        // Obtener username real del perfil
-        const profRes = await sbRequest(`/rest/v1/profiles?id=eq.${userId}&select=username`, { token });
-        const uname = profRes.data?.[0]?.username || username;
-
-        return { ok: true, user: { id: userId, username: uname, isGuest: false, token } };
+        const user = { id: userId, username, isGuest: false };
+        applyAuthData(user, authRes.data);
+        const profRes = await sbRequest(`/rest/v1/profiles?id=eq.${userId}&select=username`, { token: user.token });
+        user.username = profRes.data?.[0]?.username || username;
+        return { ok: true, user };
     },
 
-    // ── Guardar puntuación ────────────────────────────────
+    // true si se guardó; false si no (invitado, sesión caducada, error...)
     async saveScore(user, game, score) {
-        if (!user || user.isGuest || !user.token) return;
-        await sbRequest("/rest/v1/scores", {
+        if (!user || user.isGuest || !user.token) return false;
+        if (user.expires_at && Date.now() / 1000 > user.expires_at - 60) {
+            await refreshSession(user);
+        }
+        const send = () => sbRequest("/rest/v1/scores", {
             method: "POST",
-            token:  user.token,
-            body:   JSON.stringify({ user_id: user.id, username: user.username, game, score }),
+            token: user.token,
+            body: JSON.stringify({ user_id: user.id, username: user.username, game, score }),
         });
+        let res = await send();
+        if (res.status === 401 && await refreshSession(user)) res = await send();
+        return res.ok;
     },
 
-    // ── Top 10 de un juego ────────────────────────────────
-    async getLeaderboard(game) {
+    // Mejor puntuación de cada usuario, top N. null = error de carga
+    async getTopScores(game, n = 10) {
         const res = await sbRequest(
-            `/rest/v1/scores?game=eq.${game}&select=username,score&order=score.desc&limit=10`
+            `/rest/v1/scores?game=eq.${encodeURIComponent(game)}&select=username,score,created_at&order=score.desc&limit=300`
         );
-        return res.data || [];
+        if (!res.ok || !Array.isArray(res.data)) return null;
+        const best = new Map();
+        for (const row of res.data) {
+            if (!best.has(row.username)) best.set(row.username, row);
+        }
+        return [...best.values()].slice(0, n);
     },
 
-    // ── Sesión local ──────────────────────────────────────
-    saveSession(user)  { localStorage.setItem("sensed_user", JSON.stringify(user)); },
-    loadSession()      { const s = localStorage.getItem("sensed_user"); return s ? JSON.parse(s) : null; },
+    saveSession(user)  { storeSession(user); },
+    loadSession()      { try { const s = localStorage.getItem("sensed_user"); return s ? JSON.parse(s) : null; } catch { return null; } },
     clearSession()     { localStorage.removeItem("sensed_user"); },
 };
-
-
-// PRUEBA

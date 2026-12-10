@@ -30,8 +30,9 @@ $("btn-sound-start").addEventListener("click",()=>{soundRound=0;soundTotal=0;sho
 
 function loadRound(){
     if(soundRound>=5){
-        Sensed.saveScore(currentUser,"sonido",soundTotal);
-        if(!currentUser.isGuest) showToast("¡Puntuación guardada! 🏆",2000);
+        Sensed.saveScore(currentUser,"sonido",soundTotal).then(ok => {
+            if(!currentUser.isGuest) showToast(ok ? "¡Puntuación guardada! 🏆" : "No se pudo guardar. Inicia sesión de nuevo para entrar en el ranking.", ok ? 2000 : 4000);
+        });
         sessionScore+=soundTotal; updateNav();
         showScreen("screen-sound-home");return;
     }

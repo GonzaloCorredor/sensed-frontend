@@ -20,8 +20,9 @@ $("btn-time-start").addEventListener("click",()=>{timeRound=0;timeTotal=0;showSc
 
 function initRound(){
     if(timeRound>=5){
-        Sensed.saveScore(currentUser,"tiempo",timeTotal);
-        if(!currentUser.isGuest) showToast("¡Puntuación guardada! 🏆",2000);
+        Sensed.saveScore(currentUser,"tiempo",timeTotal).then(ok => {
+            if(!currentUser.isGuest) showToast(ok ? "¡Puntuación guardada! 🏆" : "No se pudo guardar. Inicia sesión de nuevo para entrar en el ranking.", ok ? 2000 : 4000);
+        });
         sessionScore+=timeTotal; updateNav();
         showScreen("screen-time-home");return;
     }
